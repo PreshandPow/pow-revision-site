@@ -333,6 +333,8 @@ export default function CreateFlashcardModal({ setShowCreateFlashcardModal, hand
     useEffect(() => {
         if (deckToUpdate) {
             setCards(deckToUpdate.cards);
+            setDescription(deckToUpdate.deck.description);
+            setTitle(deckToUpdate.deck.name);
         } else {
             const draft = localStorage.getItem('pow_flashcard_draft');
             if (draft) {
@@ -346,7 +348,7 @@ export default function CreateFlashcardModal({ setShowCreateFlashcardModal, hand
     }, []);
 
     useEffect(() => {
-        if (isLoaded) {
+        if (isLoaded && !deckToUpdate) {
             localStorage.setItem(
                 'pow_flashcard_draft',
                 JSON.stringify({ title, description, cards })
@@ -383,8 +385,17 @@ export default function CreateFlashcardModal({ setShowCreateFlashcardModal, hand
     // a card "filled" if either the term OR definition has content
     const filledCardCount = cards.filter(c => hasContent(c.term) || hasContent(c.definition)).length;
 
-    // The button is disabled if there's no title OR if there are fewer than 3 filled cards
-    const isSaveDisabled = !title.trim() || filledCardCount < 3;
+    // The button is disabled if there's no title OR if there are fewer than 3 filled cards checks for any changes to cards if user wants to update
+    const isSaveDisabled = () => {
+        if (deckToUpdate) {
+            const hasChanges = cards.some((card) => {
+                const originalCard = deckToUpdate.cards.find((c) => c.id === card.id);
+                return !originalCard || card.term !== originalCard.term || card.definition !== originalCard.definition;
+            })
+            if (!hasChanges) return true;
+        }
+        return !title.trim() || filledCardCount < 3;
+    }
 
     return (
         <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-sm flex items-center justify-center sm:p-6">
@@ -489,11 +500,11 @@ export default function CreateFlashcardModal({ setShowCreateFlashcardModal, hand
 
                         <button
                             onClick={onSave}
-                            disabled={isSaveDisabled}
-                            title={isSaveDisabled ? "Enter a title and fill at least 3 cards to save" : "Save deck"}
+                            disabled={isSaveDisabled()}
+                            title={isSaveDisabled() ? "Enter a title and fill at least 3 cards to save" : "Save deck"}
                             className={`flex items-center gap-2 px-4 sm:px-5 py-2 rounded-lg font-bold text-sm transition-all whitespace-nowrap
                                 ${
-                                isSaveDisabled
+                                isSaveDisabled()
                                     ? 'bg-[var(--nice-blue)]/30 text-white/40 cursor-not-allowed'
                                     : 'bg-[var(--nice-blue)] text-white hover:scale-95 cursor-pointer'
                             }`}
@@ -502,7 +513,7 @@ export default function CreateFlashcardModal({ setShowCreateFlashcardModal, hand
                                 size={16}
                                 strokeWidth={3}
                             />
-                            <span className="hidden sm:inline">Save & Create</span>
+                            <span className=" sm:inline">{deckToUpdate ? 'Update Deck' : 'Save & Create'}</span>
                             <span className="sm:hidden">Save</span>
                         </button>
 

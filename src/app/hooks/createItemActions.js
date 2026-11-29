@@ -105,3 +105,50 @@ export const createFlashcardAction = async (deckData, folderId = null, router) =
 
     return deck;
 };
+
+export const updateFlashcardAction = async (deckId, deckData) => {
+    const supabase = createClient();
+    const { data: deck, error: deckError } = await supabase
+        .from('flashcard_decks')
+        .update({
+            name: deckData.title || 'Untitled Deck',
+            description: deckData.description || null,
+        })
+        .eq('id', deckId)
+        .select()
+        .single();
+    if (deckError) {
+        toast.error('Could not update flashcard deck');
+        return null;
+    }
+
+    const cardsToSave = deckData.cards
+        .filter(c => c.term.trim() !== '' || c.definition.trim() !== '')
+        .map((card, index) => ({
+            id: card.id,
+            deck_id: deckId,
+            term: card.term,
+            definition: card.definition,
+            order_index: index,
+        }))
+
+    const { error: upsertError } = await supabase.from('flashcards').upsert(cardsToSave);
+
+    if (upsertError) {
+        toast.error('Failed to save cards');
+        return null;
+    }
+
+    const { error: deletionError } = await supabase
+        .from('flashcards')
+        .delete()
+        .eq('deck_id', deckId)
+        .not('id', 'in', `(${cardsToSave.map(c => c.id).join(',')})`);
+    if (deletionError) {
+        toast.error('Failed to remove deleted cards');
+        return null;
+    }
+
+    toast.success('Deck updated successfully!');
+    return { deck, cards:cardsToSave };
+};

@@ -25,7 +25,7 @@ import MoveItemModal from "@/components/MoveItemModal";
 // ─── HOOK IMPORTS ───────────────────────────────────────────────────────
 import { useRenameItem, useMoveItem, useDeleteItem, useDuplicateItem } from '@/app/hooks/useItemActions';
 import CreateFlashcardModal from "@/components/createFlashcardModal";
-import {createFlashcardAction} from "@/app/hooks/createItemActions";
+import { updateFlashcardAction } from "@/app/hooks/createItemActions";
 // ─── SUPABASE CLIENT ───────────────────────────────────────────────────────
 const supabase = createClient();
 export function createClient() {
@@ -400,15 +400,14 @@ export default function FlashcardStudyPage() {
     }
 
     const handleUpdateDeck = async (deckData) => {
-        const loadingToast = toast.loading('Creating deck...');
-
-        const newDeck = await createFlashcardAction(deckData, null, router);
-
+        const loadingToast = toast.loading('Updating deck...');
+        const updatedDeck = await updateFlashcardAction(deck.id, deckData);
         toast.dismiss(loadingToast);
 
-        if (newDeck) {
+        if (updatedDeck) {
+            setDeck(updatedDeck.deck);
+            setCards(updatedDeck.cards);
             setShowEditDeckModal(false);
-            setDeck(prev => [newDeck, ...prev]);
         }
     };
 
