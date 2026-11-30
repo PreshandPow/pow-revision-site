@@ -256,7 +256,6 @@ export default function FlashcardStudyPage() {
 
     useEffect(() => {
         if (!cardToEdit) return;
-        toast.success('yopoooo');
         const previous = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         return () => { document.body.style.overflow = previous; };
