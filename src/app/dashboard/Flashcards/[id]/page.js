@@ -360,12 +360,24 @@ export default function FlashcardStudyPage() {
     const { duplicateItem, isDuplicating } = useDuplicateItem();
     const handleDuplicateDeck = async (deck) => {
         const loadingToast = toast.loading('Duplicating flashcard deck...');
-        const newNote = await duplicateItem('flashcard', deck);
+        const newDeck = await duplicateItem('flashcard', deck);
         toast.dismiss(loadingToast);
 
-        if (newNote) {
-            setDeck(prev => [newNote, ...prev]);
-            toast.success('Note duplicated');
+        if (newDeck) {
+            toast((t) => (
+                <span className="flex items-center gap-3">
+                    Deck duplicated
+                    <button
+                        onClick={() => {
+                            toast.dismiss(t.id);
+                            router.push(`/dashboard/Flashcards/${newDeck.id}`);
+                        }}
+                        className="font-bold text-(--nice-blue)"
+                    >
+                        View copy
+                    </button>
+                </span>
+            ));
         }
     };
 

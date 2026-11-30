@@ -171,6 +171,49 @@ export function useDuplicateItem() {
                 newItem = newFolder;
             }
 
+            if (itemType === 'flashcard') {
+                const { data: { user } } = await supabase.auth.getUser();
+                const { data: newDeck, error: error } = await supabase
+                    .from('flashcard_decks')
+                    .insert({
+                        name: `${item.name} (copy)`,
+                        description: item.description,
+                        folder_id: item.folder_id,
+                        user_id: user?.id,
+                    })
+                    .select()
+                    .single();
+                if (error) throw error;
+                newItem = newDeck;
+
+                const { data: cards, error: fetchError } = await supabase
+                    .from('flashcards')
+                    .select('*')
+                    .eq('deck_id', item.id)
+                if (fetchError) throw fetchError;
+
+                const cardsToCopy = cards.map(card => ({
+                    deck_id: newItem.id,
+                    term: card.term,
+                    definition: card.definition,
+                    order_index: card.order_index,
+                }));
+
+                const { data: newCards, error: cardsError } = await supabase
+                    .from('flashcards')
+                    .insert(cardsToCopy)
+                    .select();
+                if (cardsError) throw cardsError;
+
+                const { error: countError } = await supabase
+                    .from('flashcard_decks')
+                    .update({ card_count: newCards.length })
+                    .eq('id', newItem.id);
+                if (countError) throw countError;
+
+                newItem = { ...newItem, card_count: newCards.length };
+            }
+
             return newItem;
         } catch (error) {
             console.error('SUPABASE ERROR', error);
