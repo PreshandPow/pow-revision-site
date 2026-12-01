@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import NotesToolbar from '@/components/notesToolbar';
-import { extensions, editorClasses, cardImageClasses } from '@/lib/tiptap/tiptapExports';
+import { extensions, editorClasses, cardImageClasses, studyCardImageClasses } from '@/lib/tiptap/tiptapExports';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
 // ─── MODAL IMPORTS ───────────────────────────────────────────────────────
 import UseItemOptionDropdown from '@/components/itemOptionsDropdown';
@@ -33,6 +33,14 @@ export function createClient() {
         process.env.NEXT_PUBLIC_SUPABASE_URL,
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
     );
+}
+
+function shuffleDeck (array) {
+     for (let i = array.length - 1; i > 0; i--) {
+         const random = Math.floor(Math.random() * (i + 1));
+         [array[i], array[random]] = [array[random], array[i]]
+     }
+     return array;
 }
 
 // ─── EDIT CARD MODAL UI ─a
@@ -204,6 +212,8 @@ export default function FlashcardStudyPage() {
     // ─── 1. REAL DATA STATES ───────────────────────────────────────────────────
     const [deck, setDeck] = useState(null);
     const [cards, setCards] = useState([]);
+    const [shuffledCards, setShuffledCards] = useState(null);
+    const displayedCards = shuffledCards ?? cards;
     const [folders, setFolders] = useState([]);
 
     // ─── 2. UI STATES ──────────────────────────────────────────────────────────
@@ -219,6 +229,9 @@ export default function FlashcardStudyPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const [activeDropdown, setActiveDropdown] = useState(false);
     const [selectedItem, setSelectedItem] = useState(null);
+
+    // Shuffle Deck
+    const [isDeckShuffled, setIsDeckShuffled] = useState(false);
 
     // ─── 3. FETCH DATA ─────────────────────────────────────────────────────────
     useEffect(() => {
@@ -410,6 +423,7 @@ export default function FlashcardStudyPage() {
         );
     }
 
+
     const handleUpdateDeck = async (deckData) => {
         const loadingToast = toast.loading('Updating deck...');
         const updatedDeck = await updateFlashcardAction(deck.id, deckData);
@@ -526,7 +540,7 @@ export default function FlashcardStudyPage() {
                     <motion.div
                         animate={{ rotateX: isFlipped ? 180 : 0 }}
                         transition={{ duration: 0.4, type: "spring", stiffness: 260, damping: 20 }}
-                        className="w-full h-full relative cursor-pointer"
+                        className="w-full h-full relative"
                         style={{ transformStyle: 'preserve-3d' }}
                         onClick={() => setIsFlipped(!isFlipped)}
                     >
@@ -535,30 +549,36 @@ export default function FlashcardStudyPage() {
 
                             <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
                                 <button className="px-3 py-1.5 rounded-full border border-[var(--layer3)] text-xs
-                                font-bold text-[var(--text)] hover:bg-[var(--layer3)] transition-colors">Get a hint</button>
+                                font-bold text-[var(--text)] hover:bg-[var(--layer3)] transition-colors cursor-pointer">
+                                    Get a hint
+                                </button>
                                 <button className="w-8 h-8 rounded-full border border-[var(--layer3)] flex items-center
-                                justify-center text-[var(--text)] hover:bg-[var(--layer3)] transition-colors"><Volume2
-                                    size={14} /></button>
+                                justify-center text-[var(--text)] hover:bg-[var(--layer3)] transition-colors cursor-pointer">
+                                    <Volume2
+                                    size={14} />
+                                </button>
                                 <button onClick={(e) => { e.stopPropagation();
                                     setCardToEdit(cards[currentCardIndex]); }} className="w-8 h-8 rounded-full border
                                     border-[var(--layer3)] flex items-center justify-center text-[var(--text)]
-                                    hover:bg-[var(--layer3)] transition-colors"><Edit size={14} /></button>
+                                    hover:bg-[var(--layer3)] cursor-pointer transition-colors"><Edit size={14} />
+                                </button>
                                 <button className="w-8 h-8 rounded-full border border-[var(--layer3)] flex items-center
-                                justify-center text-[var(--text)] hover:bg-[var(--layer3)] transition-colors">
-                                    <Star size={14} /></button>
+                                justify-center text-[var(--text)] hover:bg-[var(--layer3)] cursor-pointer transition-colors">
+                                    <Star size={14} />
+                                </button>
                             </div>
 
                             <h2 className={`text-2xl sm:text-4xl font-bold text-[var(--text)] text-center break-words
-                            max-w-2xl max-h-full ${cardImageClasses} [&_img]:mx-auto`}
-                                dangerouslySetInnerHTML={{ __html: sanitizeHtml(cards[currentCardIndex].term) }} />
+                            max-w-2xl max-h-full ${studyCardImageClasses}`}
+                                dangerouslySetInnerHTML={{ __html: sanitizeHtml(displayedCards[currentCardIndex].term) }} />
                         </div>
 
                         <div className="absolute inset-0 bg-[var(--layer2)] border border-[var(--nice-blue)] rounded-2xl
                         shadow-lg flex items-center justify-center p-5 pt-14 sm:p-8" style={{ backfaceVisibility: 'hidden',
                             transform: 'rotateX(180deg)' }}>
                             <h2 className={`text-2xl sm:text-4xl font-bold text-[var(--text)] text-center break-words
-                            max-w-2xl max-h-full ${cardImageClasses} [&_img]:mx-auto`}
-                                dangerouslySetInnerHTML={{ __html: sanitizeHtml(cards[currentCardIndex].definition) }} />
+                            max-w-2xl max-h-full ${studyCardImageClasses}`}
+                                dangerouslySetInnerHTML={{ __html: sanitizeHtml(displayedCards[currentCardIndex].definition) }} />
                         </div>
                     </motion.div>
                 </div>
@@ -594,14 +614,39 @@ export default function FlashcardStudyPage() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <button className="w-10 h-10 rounded-xl bg-[var(--layer2)] border border-[var(--layer3)] flex items-center justify-center
-                        hover:bg-[var(--layer3)] text-[var(--text)] transition-colors cursor-pointer"><Star size={18} /></button>
-                        <button className="w-10 h-10 rounded-xl bg-[var(--layer2)] border border-[var(--layer3)] flex items-center justify-center
-                        hover:bg-[var(--layer3)] text-[var(--text)] transition-colors cursor-pointer"><Shuffle size={18} /></button>
-                        <button className="w-10 h-10 rounded-xl bg-[var(--layer2)] border border-[var(--layer3)] flex items-center justify-center
-                        hover:bg-[var(--layer3)] text-[var(--text)] transition-colors cursor-pointer"><Settings size={18} /></button>
-                        <button className="w-10 h-10 rounded-xl bg-[var(--layer2)] border border-[var(--layer3)] flex items-center justify-center
-                        hover:bg-[var(--layer3)] text-[var(--text)] transition-colors cursor-pointer"><Maximize size={18} /></button>
+                        <button
+                            className={`w-10 h-10 rounded-xl bg-[var(--layer2)] border border-[var(--layer3)] flex 
+                            items-center justify-center hover:bg-[var(--layer3)] transition-colors cursor-pointer`}
+                        >
+                            <Star size={18} />
+                        </button>
+                        <button
+                            className={`w-10 h-10 rounded-xl bg-(--layer2) border border-[var(--layer3)] flex 
+                            items-center justify-center hover:bg-[var(--layer3)] transition-colors 
+                            cursor-pointer ${isDeckShuffled ? 'text-(--nice-blue)' : 'text-(--text)'}`}
+                            onClick={(e) => {
+                                e.preventDefault;
+                                setIsDeckShuffled(!isDeckShuffled);
+                                if (shuffledCards) {
+                                    setShuffledCards(null)
+                                } else {
+                                    const copy = [...cards];
+                                    setShuffledCards(shuffleDeck([...copy]));
+                                }
+                            }}
+                        >
+                            <Shuffle size={18} />
+                        </button>
+                        <button
+                            className="w-10 h-10 rounded-xl bg-[var(--layer2)] border border-[var(--layer3)] flex items-center justify-center
+                            hover:bg-[var(--layer3)] text-[var(--text)] transition-colors cursor-pointer">
+                            <Settings size={18} />
+                        </button>
+                        <button
+                            className="w-10 h-10 rounded-xl bg-[var(--layer2)] border border-[var(--layer3)] flex items-center justify-center
+                            hover:bg-[var(--layer3)] text-[var(--text)] transition-colors cursor-pointer">
+                            <Maximize size={18} />
+                        </button>
                     </div>
                 </div>
             </div>

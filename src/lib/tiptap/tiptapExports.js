@@ -60,6 +60,12 @@ export const editorClasses = 'max-w w-full break-words whitespace-pre-wrap [&_im
 // Same image limit as the editor so images look the same everywhere.
 export const cardImageClasses = '[&_img]:max-h-48 [&_img]:rounded-lg ';
 
+// For the big study card: images grow to fit the card's height (340px mobile / 450px desktop)
+// while keeping their own shape. object-contain stops stretching, w-auto lets portrait images stay narrow.
+export const studyCardImageClasses =
+    '[&_img]:max-h-52 sm:[&_img]:max-h-80 [&_img]:max-w-full [&_img]:w-auto [&_img]:h-auto ' +
+    '[&_img]:object-contain [&_img]:rounded-lg [&_img]:mx-auto ';
+
 export const extensions = [
     StarterKit,
     TextStyle,
