@@ -231,7 +231,17 @@ export default function FlashcardStudyPage() {
     const [selectedItem, setSelectedItem] = useState(null);
 
     // Shuffle Deck
-    const [isDeckShuffled, setIsDeckShuffled] = useState(false);
+    const toggleShuffle = (e) => {
+        e.preventDefault();
+        if (shuffledCards) {
+            setShuffledCards(null)
+        } else {
+            const copy = [...cards];
+            setShuffledCards(shuffleDeck(copy));
+        }
+        setCurrentCardIndex(0);
+        setIsFlipped(false);
+    }
 
     // ─── 3. FETCH DATA ─────────────────────────────────────────────────────────
     useEffect(() => {
@@ -277,6 +287,7 @@ export default function FlashcardStudyPage() {
     // ─── 4. KEYBOARD NAVIGATION LOGIC ──────────────────────────────────────────
     useEffect(() => {
         const handleKeyDown = (e) => {
+            const isMod = e.ctrlKey || e.metaKey;
             if (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.target.isContentEditable || cardToEdit || cards.length === 0) return;
 
             if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
@@ -292,11 +303,14 @@ export default function FlashcardStudyPage() {
                 setIsFlipped(false);
                 setCurrentCardIndex(prev => Math.min(cards.length - 1, prev + 1));
             }
+            if (isMod && e.key.toLowerCase() === 's' && e.shiftKey) {
+                toggleShuffle(e);
+            }
         };
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [cards.length, cardToEdit]);
+    }, [cardToEdit, shuffledCards, cards]);
 
     // ─── 5. RENAME DECK FEATURE ───────────────────────────────────────────────────
     const [showRenameItemModal, setShowRenameItemModal] = useState(false);
@@ -558,9 +572,10 @@ export default function FlashcardStudyPage() {
                                     size={14} />
                                 </button>
                                 <button onClick={(e) => { e.stopPropagation();
-                                    setCardToEdit(cards[currentCardIndex]); }} className="w-8 h-8 rounded-full border
+                                    setCardToEdit(displayedCards[currentCardIndex]); }} className="w-8 h-8 rounded-full border
                                     border-[var(--layer3)] flex items-center justify-center text-[var(--text)]
-                                    hover:bg-[var(--layer3)] cursor-pointer transition-colors"><Edit size={14} />
+                                    hover:bg-[var(--layer3)] cursor-pointer transition-colors">
+                                    <Edit size={14} />
                                 </button>
                                 <button className="w-8 h-8 rounded-full border border-[var(--layer3)] flex items-center
                                 justify-center text-[var(--text)] hover:bg-[var(--layer3)] cursor-pointer transition-colors">
@@ -620,23 +635,25 @@ export default function FlashcardStudyPage() {
                         >
                             <Star size={18} />
                         </button>
-                        <button
-                            className={`w-10 h-10 rounded-xl bg-(--layer2) border border-[var(--layer3)] flex 
-                            items-center justify-center hover:bg-[var(--layer3)] transition-colors 
-                            cursor-pointer ${isDeckShuffled ? 'text-(--nice-blue)' : 'text-(--text)'}`}
-                            onClick={(e) => {
-                                e.preventDefault;
-                                setIsDeckShuffled(!isDeckShuffled);
-                                if (shuffledCards) {
-                                    setShuffledCards(null)
-                                } else {
-                                    const copy = [...cards];
-                                    setShuffledCards(shuffleDeck([...copy]));
-                                }
-                            }}
-                        >
-                            <Shuffle size={18} />
-                        </button>
+                        <div className="relative group">
+                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex px-3 py-1.5
+                                bg-(--layer1) border border-(--layer3) rounded-lg shadow-lg whitespace-nowrap z-50">
+                                <span className="text-xs px-1.5 py-0.5 font-bold text-[var(--text)]">{!shuffledCards ? 'Shuffle ' : 'Unshuffle '}</span>
+                                <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">Ctrl</span>
+                                <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">Shift</span>
+                                <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">S</span>
+                            </div>
+                                <button
+                                    className={`w-10 h-10 rounded-xl bg-(--layer2) border border-[var(--layer3)] flex 
+                                    items-center justify-center hover:bg-[var(--layer3)] transition-colors
+                                    cursor-pointer ${shuffledCards ? 'text-(--nice-blue)' : 'text-(--text)'}`}
+                                    onClick={(e) => {
+                                        toggleShuffle(e)
+                                    }}
+                                >
+                                    <Shuffle size={18} />
+                                </button>
+                        </div>
                         <button
                             className="w-10 h-10 rounded-xl bg-[var(--layer2)] border border-[var(--layer3)] flex items-center justify-center
                             hover:bg-[var(--layer3)] text-[var(--text)] transition-colors cursor-pointer">
