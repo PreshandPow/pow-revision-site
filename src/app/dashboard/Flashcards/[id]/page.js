@@ -243,6 +243,9 @@ export default function FlashcardStudyPage() {
         setIsFlipped(false);
     }
 
+    // Favourite Cards
+    const [isStarred, setIsStarred] = useState(false);
+
     // ─── 3. FETCH DATA ─────────────────────────────────────────────────────────
     useEffect(() => {
         if (!id) return;
@@ -632,8 +635,34 @@ export default function FlashcardStudyPage() {
                         <button
                             className={`w-10 h-10 rounded-xl bg-[var(--layer2)] border border-[var(--layer3)] flex 
                             items-center justify-center hover:bg-[var(--layer3)] transition-colors cursor-pointer`}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                setIsStarred(!isStarred);
+                            }}
                         >
-                            <Star size={18} />
+                            <motion.span
+                                className={'relative inline-flex'}
+                                animate={isStarred ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
+                                transition={{ duration: 0.45 }}
+                            >
+                                <Star
+                                    size={18}
+                                    fill={isStarred ? 'currentColor' : 'none'}
+                                    className={`${isStarred ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
+                                />
+                                {isStarred && [0, 60, 120, 180, 240, 300].map(angle => (
+                                    <motion.span
+                                        key={angle}
+                                        className={'absolute left-1/2 top-1/2 w-0.5 h-2 bg-white rounded-full'}
+                                        style={{ rotate: angle, originY: '-6px' }}
+                                        initial={{ opacity: 1, scale: 0 }}
+                                        animate={{ opacity: 0, scale: 1 }}
+                                        transition={{ duration: 0.8 }}
+                                    >
+                                    </motion.span>
+                                ))}
+
+                            </motion.span>
                         </button>
                         <div className="relative group">
                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex px-3 py-1.5
