@@ -23,7 +23,7 @@ import UseDeleteItemModal from '@/components/deleteItemModal';
 import RenameItemModal from "@/components/RenameItemModal";
 import MoveItemModal from "@/components/MoveItemModal";
 // ─── HOOK IMPORTS ───────────────────────────────────────────────────────
-import { useRenameItem, useMoveItem, useDeleteItem, useDuplicateItem } from '@/app/hooks/useItemActions';
+import { useRenameItem, useMoveItem, useDeleteItem, useDuplicateItem, useFavouriteItem } from '@/app/hooks/useItemActions';
 import CreateFlashcardModal from "@/components/createFlashcardModal";
 import { updateFlashcardAction } from "@/app/hooks/createItemActions";
 // ─── SUPABASE CLIENT ───────────────────────────────────────────────────────
@@ -220,8 +220,6 @@ export default function FlashcardStudyPage() {
     const [currentCardIndex, setCurrentCardIndex] = useState(0);
     const [isFlipped, setIsFlipped] = useState(false);
 
-    // Modal States
-
     // edit cards
     const [showEditDeckModal, setShowEditDeckModal] = useState(false);
     const [cardToEdit, setCardToEdit] = useState(null);
@@ -229,6 +227,7 @@ export default function FlashcardStudyPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const [activeDropdown, setActiveDropdown] = useState(false);
     const [selectedItem, setSelectedItem] = useState(null);
+    const isCurrentFavourite = displayedCards[currentCardIndex]?.is_favourite;
 
     // Shuffle Deck
     const toggleShuffle = (e) => {
@@ -244,7 +243,12 @@ export default function FlashcardStudyPage() {
     }
 
     // Favourite Cards
-    const [isStarred, setIsStarred] = useState(false);
+    const { favouriteItem, isFavouriting } = useFavouriteItem();
+
+    const toggleFavourite = async (item) => {
+        const updated = await favouriteItem('flashcard', item);
+        if (!updated) return;
+    }
 
     // ─── 3. FETCH DATA ─────────────────────────────────────────────────────────
     useEffect(() => {
@@ -637,20 +641,20 @@ export default function FlashcardStudyPage() {
                             items-center justify-center hover:bg-[var(--layer3)] transition-colors cursor-pointer`}
                             onClick={(e) => {
                                 e.preventDefault();
-                                setIsStarred(!isStarred);
+                                toggleFavourite(displayedCards[currentCardIndex]);
                             }}
                         >
                             <motion.span
                                 className={'relative inline-flex'}
-                                animate={isStarred ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
+                                animate={isCurrentFavourite ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
                                 transition={{ duration: 0.45 }}
                             >
                                 <Star
                                     size={18}
-                                    fill={isStarred ? 'currentColor' : 'none'}
-                                    className={`${isStarred ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
+                                    fill={isCurrentFavourite ? 'currentColor' : 'none'}
+                                    className={`${isCurrentFavourite ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
                                 />
-                                {isStarred && [0, 60, 120, 180, 240, 300].map(angle => (
+                                {isCurrentFavourite && [0, 60, 120, 180, 240, 300].map(angle => (
                                     <motion.span
                                         key={angle}
                                         className={'absolute left-1/2 top-1/2 w-0.5 h-2 bg-white rounded-full'}

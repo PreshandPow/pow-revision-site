@@ -225,3 +225,24 @@ export function useDuplicateItem() {
     };
     return { duplicateItem, isDuplicating }
 }
+
+export function useFavouriteItem() {
+    const supabase = createClient();
+    const [isFavouriting, setIsFavouriting] = useState(false);
+
+    const favouriteItem = async (itemType, item) => {
+        try {
+            if (itemType === 'flashcard') {
+                const {data: favouritingCard, error: favouritingCardError} = await supabase
+
+            }
+        } catch (error) {
+            console.error('SUPABASE ERROR', error);
+            toast.error(`Failed to favourite your ${itemType}`);
+            return null;
+        } finally {
+            setIsFavouriting(false);
+        }
+    }
+    return {favouriteItem, isFavouriting};
+}
