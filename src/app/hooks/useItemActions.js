@@ -231,10 +231,16 @@ export function useFavouriteItem() {
     const [isFavouriting, setIsFavouriting] = useState(false);
 
     const favouriteItem = async (itemType, item) => {
+        setIsFavouriting(true);
         try {
             if (itemType === 'flashcard') {
                 const {data: favouritingCard, error: favouritingCardError} = await supabase
-
+                    .from('flashcards')
+                    .update({ is_favourite: !item.is_favourite })
+                    .eq('id', item.id)
+                    .select().single()
+                if (favouritingCardError) throw favouritingCardError;
+                return favouritingCard;
             }
         } catch (error) {
             console.error('SUPABASE ERROR', error);

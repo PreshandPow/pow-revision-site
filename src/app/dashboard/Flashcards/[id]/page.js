@@ -248,6 +248,9 @@ export default function FlashcardStudyPage() {
     const toggleFavourite = async (item) => {
         const updated = await favouriteItem('flashcard', item);
         if (!updated) return;
+        const swap = (c) => c.id === updated.id ? updated : c;
+        setCards(prev => prev.map(swap));
+        if (shuffledCards) setShuffledCards(prev => prev.map(swap));
     }
 
     // ─── 3. FETCH DATA ─────────────────────────────────────────────────────────
