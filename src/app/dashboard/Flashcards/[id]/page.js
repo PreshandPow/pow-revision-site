@@ -868,20 +868,20 @@ export default function FlashcardStudyPage() {
                                         items-center justify-center hover:bg-[var(--layer3)] transition-colors cursor-pointer`}
                                         onClick={(e) => {
                                             e.preventDefault();
-                                            toggleFavourite(displayedCards[currentCardIndex]);
+                                            toggleFavourite(card);
                                         }}
                                     >
                                         <motion.span
                                             className={'relative inline-flex'}
-                                            animate={isCurrentFavourite ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
+                                            animate={card.is_favourite ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
                                             transition={{ duration: 0.45 }}
                                         >
                                             <Star
                                                 size={18}
-                                                fill={card?.is_favourite ? 'currentColor' : 'none'}
-                                                className={`${isCurrentFavourite ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
+                                                fill={card.is_favourite ? 'currentColor' : 'none'}
+                                                className={`${card.is_favourite ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
                                             />
-                                            {isCurrentFavourite && [0, 60, 120, 180, 240, 300].map(angle => (
+                                            {card.is_favourite && [0, 60, 120, 180, 240, 300].map(angle => (
                                                 <motion.span
                                                     key={angle}
                                                     className={'absolute left-1/2 top-1/2 w-0.5 h-2 bg-white rounded-full'}
