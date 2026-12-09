@@ -587,9 +587,38 @@ export default function FlashcardStudyPage() {
                                     hover:bg-[var(--layer3)] cursor-pointer transition-colors">
                                     <Edit size={14} />
                                 </button>
-                                <button className="w-8 h-8 rounded-full border border-[var(--layer3)] flex items-center
-                                justify-center text-[var(--text)] hover:bg-[var(--layer3)] cursor-pointer transition-colors">
-                                    <Star size={14} />
+                                <button
+                                    className={`w-8 h-8 rounded-full bg-[var(--layer2)] border border-[var(--layer3)] flex 
+                                    items-center justify-center hover:bg-[var(--layer3)] transition-colors cursor-pointer`}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        e.preventDefault();
+                                        toggleFavourite(displayedCards[currentCardIndex]);
+                                    }}
+                                >
+                                    <motion.span
+                                        className={'relative inline-flex'}
+                                        animate={isCurrentFavourite ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
+                                        transition={{ duration: 0.45 }}
+                                    >
+                                        <Star
+                                            size={18}
+                                            fill={isCurrentFavourite ? 'currentColor' : 'none'}
+                                            className={`${isCurrentFavourite ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
+                                        />
+                                        {isCurrentFavourite && [0, 60, 120, 180, 240, 300].map(angle => (
+                                            <motion.span
+                                                key={angle}
+                                                className={'absolute left-1/2 top-1/2 w-0.5 h-2 bg-white rounded-full'}
+                                                style={{ rotate: angle, originY: '-6px' }}
+                                                initial={{ opacity: 1, scale: 0 }}
+                                                animate={{ opacity: 0, scale: 1 }}
+                                                transition={{ duration: 0.8 }}
+                                            >
+                                            </motion.span>
+                                        ))}
+
+                                    </motion.span>
                                 </button>
                             </div>
 
@@ -834,13 +863,38 @@ export default function FlashcardStudyPage() {
                                     <button onClick={() => setCardToEdit(card)} className="w-8 h-8 rounded-full border
                                     border-[var(--layer3)] flex items-center justify-center text-[var(--text)]
                                     hover:bg-[var(--layer3)] transition-colors cursor-pointer"><Edit size={14} /></button>
-                                    <button className="w-8 h-8 rounded-full border border-[var(--layer3)] flex items-center
-                                    justify-center text-[var(--text)]
-                                    hover:bg-[var(--layer3)] transition-colors cursor-pointer"><Star size={14} /></button>
-                                    <span className="ml-2 px-3 py-1 bg-pink-500/10 text-pink-400 border
-                                    border-pink-500/20 rounded-full text-xs font-bold flex items-center gap-1.5">
-                                        <div className="w-2 h-2 rounded-full border border-pink-400" /> New cards
-                                    </span>
+                                    <button
+                                        className={`w-8 h-8 rounded-full bg-[var(--layer2)] border border-[var(--layer3)] flex 
+                                        items-center justify-center hover:bg-[var(--layer3)] transition-colors cursor-pointer`}
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            toggleFavourite(displayedCards[currentCardIndex]);
+                                        }}
+                                    >
+                                        <motion.span
+                                            className={'relative inline-flex'}
+                                            animate={isCurrentFavourite ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
+                                            transition={{ duration: 0.45 }}
+                                        >
+                                            <Star
+                                                size={18}
+                                                fill={card?.is_favourite ? 'currentColor' : 'none'}
+                                                className={`${isCurrentFavourite ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
+                                            />
+                                            {isCurrentFavourite && [0, 60, 120, 180, 240, 300].map(angle => (
+                                                <motion.span
+                                                    key={angle}
+                                                    className={'absolute left-1/2 top-1/2 w-0.5 h-2 bg-white rounded-full'}
+                                                    style={{ rotate: angle, originY: '-6px' }}
+                                                    initial={{ opacity: 1, scale: 0 }}
+                                                    animate={{ opacity: 0, scale: 1 }}
+                                                    transition={{ duration: 0.8 }}
+                                                >
+                                                </motion.span>
+                                            ))}
+
+                                        </motion.span>
+                                    </button>
                                 </div>
                             </div>
 
