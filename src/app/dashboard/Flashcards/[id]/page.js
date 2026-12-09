@@ -26,6 +26,7 @@ import MoveItemModal from "@/components/MoveItemModal";
 import { useRenameItem, useMoveItem, useDeleteItem, useDuplicateItem, useFavouriteItem } from '@/app/hooks/useItemActions';
 import CreateFlashcardModal from "@/components/createFlashcardModal";
 import { updateFlashcardAction } from "@/app/hooks/createItemActions";
+import {CONTINUE} from "next/dist/experimental/testmode/proxy";
 // ─── SUPABASE CLIENT ───────────────────────────────────────────────────────
 const supabase = createClient();
 export function createClient() {
@@ -213,6 +214,7 @@ export default function FlashcardStudyPage() {
     const [deck, setDeck] = useState(null);
     const [cards, setCards] = useState([]);
     const [shuffledCards, setShuffledCards] = useState(null);
+    const [isCardsShuffled, setIsCardsShuffled] = useState(false);
     const displayedCards = shuffledCards ?? cards;
     const [folders, setFolders] = useState([]);
 
@@ -251,6 +253,16 @@ export default function FlashcardStudyPage() {
         const swap = (c) => c.id === updated.id ? updated : c;
         setCards(prev => prev.map(swap));
         if (shuffledCards) setShuffledCards(prev => prev.map(swap));
+    }
+
+    const getCardsToShow = (e, action) => {
+        e.preventDefault();
+        let resultDeck = [...displayedCards];
+        if (isCardsShuffled) {
+            res
+        }
+        setCurrentCardIndex(0);
+        setIsFlipped(false);
     }
 
     // ─── 3. FETCH DATA ─────────────────────────────────────────────────────────
@@ -668,38 +680,47 @@ export default function FlashcardStudyPage() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <button
-                            className={`w-10 h-10 rounded-xl bg-[var(--layer2)] border border-[var(--layer3)] flex 
+                        <div className="relative group">
+                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex px-3 py-1.5
+                                bg-(--layer1) border border-(--layer3) rounded-lg shadow-lg whitespace-nowrap z-50">
+                                <span className="text-xs px-1.5 py-0.5 font-bold text-[var(--text)]">{!shuffledCards ? 'Shuffle ' : 'Unshuffle '}</span>
+                                <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">Ctrl</span>
+                                <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">Shift</span>
+                                <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">S</span>
+                            </div>
+                            <button
+                                className={`w-10 h-10 rounded-xl bg-[var(--layer2)] border border-[var(--layer3)] flex 
                             items-center justify-center hover:bg-[var(--layer3)] transition-colors cursor-pointer`}
-                            onClick={(e) => {
-                                e.preventDefault();
-                                toggleFavourite(displayedCards[currentCardIndex]);
-                            }}
-                        >
-                            <motion.span
-                                className={'relative inline-flex'}
-                                animate={isCurrentFavourite ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
-                                transition={{ duration: 0.45 }}
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    toggleFavourite(displayedCards[currentCardIndex]);
+                                }}
                             >
-                                <Star
-                                    size={18}
-                                    fill={isCurrentFavourite ? 'currentColor' : 'none'}
-                                    className={`${isCurrentFavourite ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
-                                />
-                                {isCurrentFavourite && [0, 60, 120, 180, 240, 300].map(angle => (
-                                    <motion.span
-                                        key={angle}
-                                        className={'absolute left-1/2 top-1/2 w-0.5 h-2 bg-white rounded-full'}
-                                        style={{ rotate: angle, originY: '-6px' }}
-                                        initial={{ opacity: 1, scale: 0 }}
-                                        animate={{ opacity: 0, scale: 1 }}
-                                        transition={{ duration: 0.8 }}
-                                    >
-                                    </motion.span>
-                                ))}
+                                <motion.span
+                                    className={'relative inline-flex'}
+                                    animate={isCurrentFavourite ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
+                                    transition={{ duration: 0.45 }}
+                                >
+                                    <Star
+                                        size={18}
+                                        fill={isCurrentFavourite ? 'currentColor' : 'none'}
+                                        className={`${isCurrentFavourite ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
+                                    />
+                                    {isCurrentFavourite && [0, 60, 120, 180, 240, 300].map(angle => (
+                                        <motion.span
+                                            key={angle}
+                                            className={'absolute left-1/2 top-1/2 w-0.5 h-2 bg-white rounded-full'}
+                                            style={{ rotate: angle, originY: '-6px' }}
+                                            initial={{ opacity: 1, scale: 0 }}
+                                            animate={{ opacity: 0, scale: 1 }}
+                                            transition={{ duration: 0.8 }}
+                                        >
+                                        </motion.span>
+                                    ))}
 
-                            </motion.span>
-                        </button>
+                                </motion.span>
+                            </button>
+                        </div>
                         <div className="relative group">
                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex px-3 py-1.5
                                 bg-(--layer1) border border-(--layer3) rounded-lg shadow-lg whitespace-nowrap z-50">
@@ -868,20 +889,20 @@ export default function FlashcardStudyPage() {
                                         items-center justify-center hover:bg-[var(--layer3)] transition-colors cursor-pointer`}
                                         onClick={(e) => {
                                             e.preventDefault();
-                                            toggleFavourite(displayedCards[currentCardIndex]);
+                                            toggleFavourite(card);
                                         }}
                                     >
                                         <motion.span
                                             className={'relative inline-flex'}
-                                            animate={isCurrentFavourite ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
+                                            animate={card.is_favourite ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
                                             transition={{ duration: 0.45 }}
                                         >
                                             <Star
                                                 size={18}
-                                                fill={card?.is_favourite ? 'currentColor' : 'none'}
-                                                className={`${isCurrentFavourite ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
+                                                fill={card.is_favourite ? 'currentColor' : 'none'}
+                                                className={`${card.is_favourite ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
                                             />
-                                            {isCurrentFavourite && [0, 60, 120, 180, 240, 300].map(angle => (
+                                            {card.is_favourite && [0, 60, 120, 180, 240, 300].map(angle => (
                                                 <motion.span
                                                     key={angle}
                                                     className={'absolute left-1/2 top-1/2 w-0.5 h-2 bg-white rounded-full'}
