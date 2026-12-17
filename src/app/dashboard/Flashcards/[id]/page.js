@@ -26,7 +26,6 @@ import MoveItemModal from "@/components/MoveItemModal";
 import { useRenameItem, useMoveItem, useDeleteItem, useDuplicateItem, useFavouriteItem } from '@/app/hooks/useItemActions';
 import CreateFlashcardModal from "@/components/createFlashcardModal";
 import { updateFlashcardAction } from "@/app/hooks/createItemActions";
-import {CONTINUE} from "next/dist/experimental/testmode/proxy";
 // ─── SUPABASE CLIENT ───────────────────────────────────────────────────────
 const supabase = createClient();
 export function createClient() {
@@ -213,9 +212,6 @@ export default function FlashcardStudyPage() {
     // ─── 1. REAL DATA STATES ───────────────────────────────────────────────────
     const [deck, setDeck] = useState(null);
     const [cards, setCards] = useState([]);
-    const [shuffledCards, setShuffledCards] = useState(null);
-    const [isCardsShuffled, setIsCardsShuffled] = useState(false);
-    const displayedCards = shuffledCards ?? cards;
     const [folders, setFolders] = useState([]);
 
     // ─── 2. UI STATES ──────────────────────────────────────────────────────────
@@ -229,22 +225,22 @@ export default function FlashcardStudyPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const [activeDropdown, setActiveDropdown] = useState(false);
     const [selectedItem, setSelectedItem] = useState(null);
-    const isCurrentFavourite = displayedCards[currentCardIndex]?.is_favourite;
 
     // Shuffle Deck
+    const [shuffledIds, setShuffledIds] = useState(null);
     const toggleShuffle = (e) => {
         e.preventDefault();
-        if (shuffledCards) {
-            setShuffledCards(null)
+        if (shuffledIds) {
+            setShuffledIds(null);
         } else {
-            const copy = [...cards];
-            setShuffledCards(shuffleDeck(copy));
+            setShuffledIds(shuffleDeck(cards.map(c => c.id)));
         }
         setCurrentCardIndex(0);
         setIsFlipped(false);
     }
 
     // Favourite Cards
+    const [isStudyFavouritesOnly, setIsStudyFavouritesOnly] = useState(false);
     const { favouriteItem, isFavouriting } = useFavouriteItem();
 
     const toggleFavourite = async (item) => {
@@ -252,18 +248,30 @@ export default function FlashcardStudyPage() {
         if (!updated) return;
         const swap = (c) => c.id === updated.id ? updated : c;
         setCards(prev => prev.map(swap));
-        if (shuffledCards) setShuffledCards(prev => prev.map(swap));
-    }
+    };
 
-    const getCardsToShow = (e, action) => {
+    const studyFavouritesOnly = (e) => {
         e.preventDefault();
-        let resultDeck = [...displayedCards];
-        if (isCardsShuffled) {
-            res
-        }
+        setIsStudyFavouritesOnly(prev => !prev);
         setCurrentCardIndex(0);
         setIsFlipped(false);
     }
+
+    // Deck Builder
+    const getCardsToShow = () => {
+        let result = cards;
+        if (shuffledIds) {
+            result = shuffledIds.map(id => cards.find(card => card.id === id));
+        }
+        if (isStudyFavouritesOnly) {
+            result = result.filter(card => card.is_favourite)
+        }
+        return result;
+    }
+
+    const displayedCards = getCardsToShow();
+    const isCurrentFavourite = displayedCards[currentCardIndex]?.is_favourite;
+
 
     // ─── 3. FETCH DATA ─────────────────────────────────────────────────────────
     useEffect(() => {
@@ -332,7 +340,7 @@ export default function FlashcardStudyPage() {
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [cardToEdit, shuffledCards, cards]);
+    }, [cardToEdit, shuffledIds, cards]);
 
     // ─── 5. RENAME DECK FEATURE ───────────────────────────────────────────────────
     const [showRenameItemModal, setShowRenameItemModal] = useState(false);
@@ -683,7 +691,7 @@ export default function FlashcardStudyPage() {
                         <div className="relative group">
                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex px-3 py-1.5
                                 bg-(--layer1) border border-(--layer3) rounded-lg shadow-lg whitespace-nowrap z-50">
-                                <span className="text-xs px-1.5 py-0.5 font-bold text-[var(--text)]">{!shuffledCards ? 'Shuffle ' : 'Unshuffle '}</span>
+                                <span className="text-xs px-1.5 py-0.5 font-bold text-[var(--text)]">{!shuffledIds ? 'Shuffle ' : 'Unshuffle '}</span>
                                 <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">Ctrl</span>
                                 <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">Shift</span>
                                 <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">S</span>
@@ -693,7 +701,7 @@ export default function FlashcardStudyPage() {
                             items-center justify-center hover:bg-[var(--layer3)] transition-colors cursor-pointer`}
                                 onClick={(e) => {
                                     e.preventDefault();
-                                    toggleFavourite(displayedCards[currentCardIndex]);
+                                    setIsStudyFavouritesOnly(!isStudyFavouritesOnly);
                                 }}
                             >
                                 <motion.span
@@ -724,7 +732,7 @@ export default function FlashcardStudyPage() {
                         <div className="relative group">
                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex px-3 py-1.5
                                 bg-(--layer1) border border-(--layer3) rounded-lg shadow-lg whitespace-nowrap z-50">
-                                <span className="text-xs px-1.5 py-0.5 font-bold text-[var(--text)]">{!shuffledCards ? 'Shuffle ' : 'Unshuffle '}</span>
+                                <span className="text-xs px-1.5 py-0.5 font-bold text-[var(--text)]">{!shuffledIds ? 'Shuffle ' : 'Unshuffle '}</span>
                                 <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">Ctrl</span>
                                 <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">Shift</span>
                                 <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">S</span>
@@ -732,7 +740,7 @@ export default function FlashcardStudyPage() {
                                 <button
                                     className={`w-10 h-10 rounded-xl bg-(--layer2) border border-[var(--layer3)] flex 
                                     items-center justify-center hover:bg-[var(--layer3)] transition-colors
-                                    cursor-pointer ${shuffledCards ? 'text-(--nice-blue)' : 'text-(--text)'}`}
+                                    cursor-pointer ${shuffledIds ? 'text-(--nice-blue)' : 'text-(--text)'}`}
                                     onClick={(e) => {
                                         toggleShuffle(e)
                                     }}
