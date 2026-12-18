@@ -242,6 +242,7 @@ export default function FlashcardStudyPage() {
     // Favourite Cards
     const [isStudyFavouritesOnly, setIsStudyFavouritesOnly] = useState(false);
     const { favouriteItem, isFavouriting } = useFavouriteItem();
+    const hasFavourites = cards.some(card => card.is_favourite)
 
     const toggleFavourite = async (item) => {
         const updated = await favouriteItem('flashcard', item);
@@ -252,6 +253,10 @@ export default function FlashcardStudyPage() {
 
     const studyFavouritesOnly = (e) => {
         e.preventDefault();
+        if (!isStudyFavouritesOnly && !hasFavourites) {
+            toast.error('No favourite cards to study')
+            return;
+        }
         setIsStudyFavouritesOnly(prev => !prev);
         setCurrentCardIndex(0);
         setIsFlipped(false);
@@ -264,7 +269,7 @@ export default function FlashcardStudyPage() {
             result = shuffledIds.map(id => cards.find(card => card.id === id));
         }
         if (isStudyFavouritesOnly) {
-            result = result.filter(card => card.is_favourite)
+            result = result.filter(card => card.is_favourite);
         }
         return result;
     }
@@ -676,10 +681,10 @@ export default function FlashcardStudyPage() {
                             <ChevronLeft size={20} />
                         </button>
                         <span className="font-bold text-[var(--text)] w-12 text-center">
-                            {currentCardIndex + 1}/{cards.length}
+                            {currentCardIndex + 1}/{displayedCards.length}
                         </span>
                         <button
-                            onClick={() => { setIsFlipped(false); setCurrentCardIndex(prev => Math.min(cards.length - 1, prev + 1)); }}
+                            onClick={() => { setIsFlipped(false); setCurrentCardIndex(prev => Math.min(displayedCards.length - 1, prev + 1)); }}
                             className="w-10 h-10 rounded-full bg-[var(--layer2)] border border-[var(--layer3)] flex items-center
                             justify-center hover:bg-[var(--layer3)] text-[var(--nice-blue)] transition-colors cursor-pointer"
                         >
@@ -699,22 +704,20 @@ export default function FlashcardStudyPage() {
                             <button
                                 className={`w-10 h-10 rounded-xl bg-[var(--layer2)] border border-[var(--layer3)] flex 
                             items-center justify-center hover:bg-[var(--layer3)] transition-colors cursor-pointer`}
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    setIsStudyFavouritesOnly(!isStudyFavouritesOnly);
-                                }}
+                                onClick={studyFavouritesOnly}
                             >
                                 <motion.span
                                     className={'relative inline-flex'}
-                                    animate={isCurrentFavourite ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
+                                    animate={isStudyFavouritesOnly ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
                                     transition={{ duration: 0.45 }}
+                                    disabled={!isStudyFavouritesOnly && !hasFavourites}
                                 >
                                     <Star
                                         size={18}
-                                        fill={isCurrentFavourite ? 'currentColor' : 'none'}
-                                        className={`${isCurrentFavourite ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
+                                        fill={isStudyFavouritesOnly ? 'currentColor' : 'none'}
+                                        className={`${isStudyFavouritesOnly ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
                                     />
-                                    {isCurrentFavourite && [0, 60, 120, 180, 240, 300].map(angle => (
+                                    {isStudyFavouritesOnly && [0, 60, 120, 180, 240, 300].map(angle => (
                                         <motion.span
                                             key={angle}
                                             className={'absolute left-1/2 top-1/2 w-0.5 h-2 bg-white rounded-full'}
