@@ -268,7 +268,7 @@ export default function FlashcardStudyPage() {
         if (shuffledIds) {
             result = shuffledIds.map(id => cards.find(card => card.id === id));
         }
-        if (isStudyFavouritesOnly) {
+        if (isStudyFavouritesOnly && hasFavourites) {
             result = result.filter(card => card.is_favourite);
         }
         return result;
@@ -589,7 +589,7 @@ export default function FlashcardStudyPage() {
                     <motion.div
                         animate={{ rotateX: isFlipped ? 180 : 0 }}
                         transition={{ duration: 0.4, type: "spring", stiffness: 260, damping: 20 }}
-                        className="w-full h-full relative"
+                        className={`w-full h-full relative`}
                         style={{ transformStyle: 'preserve-3d' }}
                         onClick={() => setIsFlipped(!isFlipped)}
                     >
@@ -659,6 +659,21 @@ export default function FlashcardStudyPage() {
                             max-w-2xl max-h-full ${studyCardImageClasses}`}
                                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(displayedCards[currentCardIndex].definition) }} />
                         </div>
+                        {isCurrentFavourite && (
+                            <svg className="absolute inset-0 w-full h-full pointer-events-none overflow-visible">
+                                <motion.rect
+                                    x="1" y="1"
+                                    width="calc(100% - 2px)" height="calc(100% - 2px)"
+                                    rx="16"
+                                    fill="none"
+                                    stroke="#facc15"
+                                    strokeWidth="2"
+                                    initial={{ pathLength: 0 }}
+                                    animate={{ pathLength: 1 }}
+                                    transition={{ duration: 0.8, ease: 'easeInOut' }}
+                                />
+                            </svg>
+                        )}
                     </motion.div>
                 </div>
 
@@ -708,16 +723,15 @@ export default function FlashcardStudyPage() {
                             >
                                 <motion.span
                                     className={'relative inline-flex'}
-                                    animate={isStudyFavouritesOnly ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
+                                    animate={isStudyFavouritesOnly && hasFavourites ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
                                     transition={{ duration: 0.45 }}
-                                    disabled={!isStudyFavouritesOnly && !hasFavourites}
                                 >
                                     <Star
                                         size={18}
-                                        fill={isStudyFavouritesOnly ? 'currentColor' : 'none'}
-                                        className={`${isStudyFavouritesOnly ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
+                                        fill={isStudyFavouritesOnly && hasFavourites ? 'currentColor' : 'none'}
+                                        className={`${isStudyFavouritesOnly && hasFavourites ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
                                     />
-                                    {isStudyFavouritesOnly && [0, 60, 120, 180, 240, 300].map(angle => (
+                                    {isStudyFavouritesOnly && hasFavourites && [0, 60, 120, 180, 240, 300].map(angle => (
                                         <motion.span
                                             key={angle}
                                             className={'absolute left-1/2 top-1/2 w-0.5 h-2 bg-white rounded-full'}
