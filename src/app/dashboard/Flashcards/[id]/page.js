@@ -275,6 +275,7 @@ export default function FlashcardStudyPage() {
     }
 
     const displayedCards = getCardsToShow();
+    const isShowCompletionCard = currentCardIndex > displayedCards.length - 1;
     const isCurrentFavourite = displayedCards[currentCardIndex]?.is_favourite;
 
 
@@ -336,16 +337,22 @@ export default function FlashcardStudyPage() {
                 setCurrentCardIndex(prev => Math.max(0, prev - 1));
             } else if (e.code === 'ArrowRight') {
                 setIsFlipped(false);
-                setCurrentCardIndex(prev => Math.min(cards.length - 1, prev + 1));
+                setCurrentCardIndex(prev => Math.min(displayedCards.length, prev + 1));
             }
-            if (isMod && e.key.toLowerCase() === 's' && e.shiftKey) {
+            if (e.key.toLowerCase() === 's' && e.shiftKey) {
                 toggleShuffle(e);
+            }
+            if (e.key.toLowerCase() === 'f' && e.shiftKey ) {
+                studyFavouritesOnly(e);
+            }
+            if (e.key.toLowerCase() === 's' && !e.shiftKey && !isShowCompletionCard) {
+                toggleFavourite(displayedCards[currentCardIndex]);
             }
         };
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [cardToEdit, shuffledIds, cards]);
+    }, [cardToEdit, shuffledIds, cards, displayedCards, currentCardIndex]);
 
     // ─── 5. RENAME DECK FEATURE ───────────────────────────────────────────────────
     const [showRenameItemModal, setShowRenameItemModal] = useState(false);
@@ -586,95 +593,116 @@ export default function FlashcardStudyPage() {
             {/* Main Interactive Flashcard Viewer */}
             <div className="max-w-5xl mx-auto px-4 mt-6">
                 <div className="w-full h-[340px] sm:h-[450px] relative perspective-1000" style={{ perspective: '1000px' }}>
-                    <motion.div
-                        animate={{ rotateX: isFlipped ? 180 : 0 }}
-                        transition={{ duration: 0.4, type: "spring", stiffness: 260, damping: 20 }}
-                        className={`w-full h-full relative`}
-                        style={{ transformStyle: 'preserve-3d' }}
-                        onClick={() => setIsFlipped(!isFlipped)}
-                    >
-                        <div className="absolute inset-0 bg-[var(--layer2)] border border-[var(--layer3)] rounded-2xl
+                    {isShowCompletionCard ? (
+                        <motion.div
+                            animate={{ rotateX: isFlipped ? 180 : 0 }}
+                            className={`w-full h-full relative`}
+                        >
+                            <div className="absolute inset-0 bg-[var(--layer2)] border border-[var(--layer3)] rounded-2xl
+                                shadow-lg flex items-center justify-center p-5 pt-14 sm:p-8" style={{ backfaceVisibility: 'hidden' }}>
+                                <div>
+
+                                </div>
+                            </div>
+                        </motion.div>
+                    ) : (
+                        <motion.div
+                            animate={{ rotateX: isFlipped ? 180 : 0 }}
+                            transition={{ duration: 0.4, type: "spring", stiffness: 260, damping: 20 }}
+                            className={`w-full h-full relative`}
+                            style={{ transformStyle: 'preserve-3d' }}
+                            onClick={() => setIsFlipped(!isFlipped)}
+                        >
+                            <div className="absolute inset-0 bg-[var(--layer2)] border border-[var(--layer3)] rounded-2xl
                         shadow-lg flex items-center justify-center p-5 pt-14 sm:p-8" style={{ backfaceVisibility: 'hidden' }}>
 
-                            <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
-                                <button className="px-3 py-1.5 rounded-full border border-[var(--layer3)] text-xs
+                                <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
+                                    <button className="px-3 py-1.5 rounded-full border border-[var(--layer3)] text-xs
                                 font-bold text-[var(--text)] hover:bg-[var(--layer3)] transition-colors cursor-pointer">
-                                    Get a hint
-                                </button>
-                                <button className="w-8 h-8 rounded-full border border-[var(--layer3)] flex items-center
+                                        Get a hint
+                                    </button>
+                                    <button className="w-8 h-8 rounded-full border border-[var(--layer3)] flex items-center
                                 justify-center text-[var(--text)] hover:bg-[var(--layer3)] transition-colors cursor-pointer">
-                                    <Volume2
-                                    size={14} />
-                                </button>
-                                <button onClick={(e) => { e.stopPropagation();
-                                    setCardToEdit(displayedCards[currentCardIndex]); }} className="w-8 h-8 rounded-full border
+                                        <Volume2
+                                            size={14} />
+                                    </button>
+                                    <button onClick={(e) => { e.stopPropagation();
+                                        setCardToEdit(displayedCards[currentCardIndex]); }} className="w-8 h-8 rounded-full border
                                     border-[var(--layer3)] flex items-center justify-center text-[var(--text)]
                                     hover:bg-[var(--layer3)] cursor-pointer transition-colors">
-                                    <Edit size={14} />
-                                </button>
-                                <button
-                                    className={`w-8 h-8 rounded-full bg-[var(--layer2)] border border-[var(--layer3)] flex 
-                                    items-center justify-center hover:bg-[var(--layer3)] transition-colors cursor-pointer`}
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        e.preventDefault();
-                                        toggleFavourite(displayedCards[currentCardIndex]);
-                                    }}
-                                >
-                                    <motion.span
-                                        className={'relative inline-flex'}
-                                        animate={isCurrentFavourite ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
-                                        transition={{ duration: 0.45 }}
-                                    >
-                                        <Star
-                                            size={18}
-                                            fill={isCurrentFavourite ? 'currentColor' : 'none'}
-                                            className={`${isCurrentFavourite ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
-                                        />
-                                        {isCurrentFavourite && [0, 60, 120, 180, 240, 300].map(angle => (
+                                        <Edit size={14} />
+                                    </button>
+                                    <div className={'relative group'}>
+                                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex px-3 py-1.5
+                                            bg-(--layer1) border border-(--layer3) rounded-lg shadow-lg whitespace-nowrap z-50">
+                                            <span className="text-xs px-1.5 py-0.5 font-bold text-[var(--text)]">{displayedCards[currentCardIndex].is_favourite ? 'Unfavourite ' : 'Favourite '}</span>
+                                            <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">S</span>
+                                        </div>
+                                        <button
+                                            className={`w-8 h-8 rounded-full bg-[var(--layer2)] border border-[var(--layer3)] flex 
+                                                items-center justify-center hover:bg-[var(--layer3)] transition-colors cursor-pointer`}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                e.preventDefault();
+                                                toggleFavourite(displayedCards[currentCardIndex]);
+                                            }}
+                                        >
                                             <motion.span
-                                                key={angle}
-                                                className={'absolute left-1/2 top-1/2 w-0.5 h-2 bg-white rounded-full'}
-                                                style={{ rotate: angle, originY: '-6px' }}
-                                                initial={{ opacity: 1, scale: 0 }}
-                                                animate={{ opacity: 0, scale: 1 }}
-                                                transition={{ duration: 0.8 }}
+                                                className={'relative inline-flex'}
+                                                animate={isCurrentFavourite ?  { rotate:  [0, -20, 10, 0], y: [0, -6, 0], scale: [1, 1.2, 1] } : { rotate: 0, y: 0, scale: 1 }}
+                                                transition={{ duration: 0.45 }}
                                             >
-                                            </motion.span>
-                                        ))}
+                                                <Star
+                                                    size={18}
+                                                    fill={isCurrentFavourite ? 'currentColor' : 'none'}
+                                                    className={`${isCurrentFavourite ? 'text-yellow-400' : 'text-(--text)'} transition-colors`}
+                                                />
+                                                {isCurrentFavourite && [0, 60, 120, 180, 240, 300].map(angle => (
+                                                    <motion.span
+                                                        key={angle}
+                                                        className={'absolute left-1/2 top-1/2 w-0.5 h-2 bg-white rounded-full'}
+                                                        style={{ rotate: angle, originY: '-6px' }}
+                                                        initial={{ opacity: 1, scale: 0 }}
+                                                        animate={{ opacity: 0, scale: 1 }}
+                                                        transition={{ duration: 0.8 }}
+                                                    >
+                                                    </motion.span>
+                                                ))}
 
-                                    </motion.span>
-                                </button>
+                                            </motion.span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <h2 className={`text-2xl sm:text-4xl font-bold text-[var(--text)] text-center break-words
+                            max-w-2xl max-h-full ${studyCardImageClasses}`}
+                                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(displayedCards[currentCardIndex].term) }} />
                             </div>
 
-                            <h2 className={`text-2xl sm:text-4xl font-bold text-[var(--text)] text-center break-words
-                            max-w-2xl max-h-full ${studyCardImageClasses}`}
-                                dangerouslySetInnerHTML={{ __html: sanitizeHtml(displayedCards[currentCardIndex].term) }} />
-                        </div>
-
-                        <div className="absolute inset-0 bg-[var(--layer2)] border border-[var(--nice-blue)] rounded-2xl
+                            <div className="absolute inset-0 bg-[var(--layer2)] border border-[var(--nice-blue)] rounded-2xl
                         shadow-lg flex items-center justify-center p-5 pt-14 sm:p-8" style={{ backfaceVisibility: 'hidden',
-                            transform: 'rotateX(180deg)' }}>
-                            <h2 className={`text-2xl sm:text-4xl font-bold text-[var(--text)] text-center break-words
+                                transform: 'rotateX(180deg)' }}>
+                                <h2 className={`text-2xl sm:text-4xl font-bold text-[var(--text)] text-center break-words
                             max-w-2xl max-h-full ${studyCardImageClasses}`}
-                                dangerouslySetInnerHTML={{ __html: sanitizeHtml(displayedCards[currentCardIndex].definition) }} />
-                        </div>
-                        {isCurrentFavourite && (
-                            <svg className="absolute inset-0 w-full h-full pointer-events-none overflow-visible">
-                                <motion.rect
-                                    x="1" y="1"
-                                    width="calc(100% - 2px)" height="calc(100% - 2px)"
-                                    rx="16"
-                                    fill="none"
-                                    stroke="#facc15"
-                                    strokeWidth="2"
-                                    initial={{ pathLength: 0 }}
-                                    animate={{ pathLength: 1 }}
-                                    transition={{ duration: 0.8, ease: 'easeInOut' }}
-                                />
-                            </svg>
-                        )}
-                    </motion.div>
+                                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(displayedCards[currentCardIndex].definition) }} />
+                            </div>
+                            {isCurrentFavourite && (
+                                <svg className="absolute inset-0 w-full h-full pointer-events-none overflow-visible">
+                                    <motion.rect
+                                        x="1" y="1"
+                                        width="calc(100% - 2px)" height="calc(100% - 2px)"
+                                        rx="16"
+                                        fill="none"
+                                        stroke="#facc15"
+                                        strokeWidth="2"
+                                        initial={{ pathLength: 0 }}
+                                        animate={{ pathLength: 1 }}
+                                        transition={{ duration: 0.8, ease: 'easeInOut' }}
+                                    />
+                                </svg>
+                            )}
+                        </motion.div>
+                    )}
                 </div>
 
                 {/* Viewer Controls */}
@@ -689,19 +717,22 @@ export default function FlashcardStudyPage() {
                     <div className="flex items-center justify-center gap-4 order-first w-full sm:order-none sm:w-auto">
                         <button
                             onClick={() => { setIsFlipped(false); setCurrentCardIndex(prev => Math.max(0, prev - 1)); }}
-                            className="w-10 h-10 rounded-full bg-[var(--layer2)] border border-[var(--layer3)] flex
-                            items-center
-                            justify-center hover:bg-[var(--layer3)] text-[var(--nice-blue)] transition-colors cursor-pointer"
+                            className={`w-10 h-10 rounded-full flex
+                            items-center justify-center transition-colors
+                            ${currentCardIndex === 0 ? 'bg-(--layer2) text-(--nice-blue)' : 'bg-(--nice-blue) ' +
+                                'text-(--layer-3) hover:scale-95 cursor-pointer'}`}
                         >
                             <ChevronLeft size={20} />
                         </button>
-                        <span className="font-bold text-[var(--text)] w-12 text-center">
-                            {currentCardIndex + 1}/{displayedCards.length}
+                        <span className="font-bold text-(--text) w-* min-w-12 text-center whitespace-nowrap">
+                            {isShowCompletionCard ? 'Completed Deck' : `${currentCardIndex + 1}/${displayedCards.length}`}
                         </span>
                         <button
-                            onClick={() => { setIsFlipped(false); setCurrentCardIndex(prev => Math.min(displayedCards.length - 1, prev + 1)); }}
-                            className="w-10 h-10 rounded-full bg-[var(--layer2)] border border-[var(--layer3)] flex items-center
-                            justify-center hover:bg-[var(--layer3)] text-[var(--nice-blue)] transition-colors cursor-pointer"
+                            onClick={() => { setIsFlipped(false); setCurrentCardIndex(prev => Math.min(displayedCards.length, prev + 1)); }}
+                            className={`w-10 h-10 rounded-full flex
+                            items-center justify-center transition-colors
+                            ${isShowCompletionCard ? 'bg-(--layer2) text-(--nice-blue)' : 'bg-(--nice-blue) ' +
+                                'text-(--layer-3) hover:scale-95 cursor-pointer'}`}
                         >
                             <ChevronRight size={20} />
                         </button>
@@ -711,10 +742,9 @@ export default function FlashcardStudyPage() {
                         <div className="relative group">
                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex px-3 py-1.5
                                 bg-(--layer1) border border-(--layer3) rounded-lg shadow-lg whitespace-nowrap z-50">
-                                <span className="text-xs px-1.5 py-0.5 font-bold text-[var(--text)]">{!shuffledIds ? 'Shuffle ' : 'Unshuffle '}</span>
-                                <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">Ctrl</span>
+                                <span className="text-xs px-1.5 py-0.5 font-bold text-[var(--text)]">{isStudyFavouritesOnly ? 'Study All ' : 'Study Favourites '}</span>
                                 <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">Shift</span>
-                                <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">S</span>
+                                <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">F</span>
                             </div>
                             <button
                                 className={`w-10 h-10 rounded-xl bg-[var(--layer2)] border border-[var(--layer3)] flex 
@@ -750,7 +780,6 @@ export default function FlashcardStudyPage() {
                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex px-3 py-1.5
                                 bg-(--layer1) border border-(--layer3) rounded-lg shadow-lg whitespace-nowrap z-50">
                                 <span className="text-xs px-1.5 py-0.5 font-bold text-[var(--text)]">{!shuffledIds ? 'Shuffle ' : 'Unshuffle '}</span>
-                                <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">Ctrl</span>
                                 <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">Shift</span>
                                 <span className="text-[10px] bg-[var(--layer2)] px-1.5 py-0.5 rounded border border-[var(--layer3)] text-[var(--text-muted)] font-mono">S</span>
                             </div>
