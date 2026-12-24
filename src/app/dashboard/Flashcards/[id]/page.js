@@ -10,7 +10,7 @@ import {
     Gamepad2, Headphones, Shuffle, Search, Star, Volume2,
     ChevronLeft, ChevronRight as ArrowRightIcon, Maximize,
     Type, Bold, Italic, Underline, Strikethrough, PaintBucket,
-    Code, Link, Subscript, Superscript, Undo, Redo, X,
+    Code, Link, Subscript, Superscript, Undo, Redo, X, Check,
     FileText
 } from 'lucide-react';
 import { useEditor, EditorContent } from '@tiptap/react';
@@ -266,7 +266,7 @@ export default function FlashcardStudyPage() {
     const getCardsToShow = () => {
         let result = cards;
         if (shuffledIds) {
-            result = shuffledIds.map(id => cards.find(card => card.id === id));
+            result = shuffledIds.map(id => cards.find(card => card.id === id)).filter(card => card !== undefined);
         }
         if (isStudyFavouritesOnly && hasFavourites) {
             result = result.filter(card => card.is_favourite);
@@ -330,7 +330,7 @@ export default function FlashcardStudyPage() {
                 e.preventDefault();
             }
 
-            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown') {
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown' && !isShowCompletionCard) {
                 setIsFlipped(prev => !prev);
             } else if (e.code === 'ArrowLeft') {
                 setIsFlipped(false);
@@ -595,13 +595,38 @@ export default function FlashcardStudyPage() {
                 <div className="w-full h-[340px] sm:h-[450px] relative perspective-1000" style={{ perspective: '1000px' }}>
                     {isShowCompletionCard ? (
                         <motion.div
-                            animate={{ rotateX: isFlipped ? 180 : 0 }}
                             className={`w-full h-full relative`}
                         >
                             <div className="absolute inset-0 bg-[var(--layer2)] border border-[var(--layer3)] rounded-2xl
                                 shadow-lg flex items-center justify-center p-5 pt-14 sm:p-8" style={{ backfaceVisibility: 'hidden' }}>
-                                <div>
-
+                                <div
+                                    className={`grid grid-cols-2 gap-6 p-6 w-full h-full`}
+                                >
+                                    <div
+                                        className={`rounded-xl flex flex-col items-center justify-center gap-8`}
+                                    >
+                                        <div className="relative w-14 h-20">
+                                            <div className="absolute inset-0 rounded-lg border-2 border-(--layer-3) bg-(--layer2) -rotate-12 -translate-x-4" />
+                                            <div className="absolute inset-0 rounded-lg border-2 border-(--layer-3) bg-(--layer2) rotate-12 translate-x-4" />
+                                            <div className="absolute inset-0 rounded-lg border-2 border-(--layer-3) bg-(--layer2) flex items-center justify-center">
+                                                <div className={'rounded-full bg-(--nice-blue) p-2'}>
+                                                    <Check
+                                                        className={'text-(--layer2)'}
+                                                        strokeWidth={3.5}
+                                                        size={24}
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className={'flex flex-col items-center justify-center gap-1 text-center'}>
+                                            <h3 className={`text-xl font-bold text-(--text)`}>Great work!</h3>
+                                            <p className={`text-sm font-bold text-(--text-muted)`}>Now, master these terms in learn mode</p>
+                                        </div>
+                                    </div>
+                                    <div
+                                        className={`rounded-xl`}
+                                    >
+                                    </div>
                                 </div>
                             </div>
                         </motion.div>
