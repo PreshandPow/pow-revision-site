@@ -624,8 +624,39 @@ export default function FlashcardStudyPage() {
                                         </div>
                                     </div>
                                     <div
-                                        className={`rounded-xl`}
+                                        className={`rounded-xl flex items-center gap-4`}
                                     >
+                                            <div className={`w-24 h-24 rounded-full border-10 border-(--nice-blue) flex items-center justify-center`}>
+                                                <Check
+                                                    className={'text-(--nice-blue)'}
+                                                    strokeWidth={3.5}
+                                                    size={36}
+                                                />
+                                            </div>
+                                        <div className={`flex-1 flex flex-col gap-3`}>
+                                            <div className={`flex items-center justify-between`}>
+                                                <div className={`flex items-center gap-2`}>
+                                                    <div className={`w-2 h-2 rounded-full bg-(--nice-blue)`}></div>
+                                                    <p className={`text-sm text-(--text-muted) whitespace-nowrap pl-2 pr-8`}>
+                                                        Cards completed
+                                                    </p>
+                                                </div>
+                                                    <div className={`flex items-center justify-center w-8 h-8 rounded-xl bg-(--layer3)`}>
+                                                        <p className={`text-sm font-bold text-(--text)`}>{displayedCards.length}</p>
+                                                    </div>
+                                            </div>
+                                            <div className={`flex items-center justify-between`}>
+                                                <div className={`flex items-center gap-2`}>
+                                                    <div className={`w-2 h-2 rounded-full bg-(--layer3)`}></div>
+                                                    <p className={`text-sm text-(--text-muted) whitespace-nowrap pl-2 pr-8`}>
+                                                        Cards left
+                                                    </p>
+                                                </div>
+                                                    <div className={`flex items-center justify-center w-8 h-8 rounded-xl bg-(--layer2) border-2 border-(--layer3)`}>
+                                                        <p className={`text-sm font-bold text-(--text)`}>{0}</p>
+                                                    </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
