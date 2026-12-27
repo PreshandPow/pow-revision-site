@@ -11,7 +11,7 @@ import {
     ChevronLeft, ChevronRight as ArrowRightIcon, Maximize,
     Type, Bold, Italic, Underline, Strikethrough, PaintBucket,
     Code, Link, Subscript, Superscript, Undo, Redo, X, Check,
-    FileText
+    FileText, RotateCcw
 } from 'lucide-react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import NotesToolbar from '@/components/notesToolbar';
@@ -330,7 +330,7 @@ export default function FlashcardStudyPage() {
                 e.preventDefault();
             }
 
-            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown' && !isShowCompletionCard) {
+            if ((e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown') && !isShowCompletionCard) {
                 setIsFlipped(prev => !prev);
             } else if (e.code === 'ArrowLeft') {
                 setIsFlipped(false);
@@ -594,21 +594,15 @@ export default function FlashcardStudyPage() {
             <div className="max-w-5xl mx-auto px-4 mt-6">
                 <div className="w-full h-[340px] sm:h-[450px] relative perspective-1000" style={{ perspective: '1000px' }}>
                     {isShowCompletionCard ? (
-                        <motion.div
-                            className={`w-full h-full relative`}
-                        >
+                        <motion.div className={`w-full h-full relative`}>
                             <div className="absolute inset-0 bg-[var(--layer2)] border border-[var(--layer3)] rounded-2xl
                                 shadow-lg flex items-center justify-center p-5 pt-14 sm:p-8" style={{ backfaceVisibility: 'hidden' }}>
-                                <div
-                                    className={`grid grid-cols-2 gap-6 p-6 w-full h-full`}
-                                >
-                                    <div
-                                        className={`rounded-xl flex flex-col items-center justify-center gap-8`}
-                                    >
+                                <div className={`grid grid-cols-2 gap-6 p-6 w-full h-full`}>
+                                    <div className={`rounded-xl flex flex-col items-center justify-center gap-8`}>
                                         <div className="relative w-14 h-20">
-                                            <div className="absolute inset-0 rounded-lg border-2 border-(--layer-3) bg-(--layer2) -rotate-12 -translate-x-4" />
-                                            <div className="absolute inset-0 rounded-lg border-2 border-(--layer-3) bg-(--layer2) rotate-12 translate-x-4" />
-                                            <div className="absolute inset-0 rounded-lg border-2 border-(--layer-3) bg-(--layer2) flex items-center justify-center">
+                                            <div className="absolute inset-0 rounded-lg border-2 border-(--layer3) bg-(--layer2) -rotate-12 -translate-x-4" />
+                                            <div className="absolute inset-0 rounded-lg border-2 border-(--layer3) bg-(--layer2) rotate-12 translate-x-4" />
+                                            <div className="absolute inset-0 rounded-lg border-2 border-(--layer3) bg-(--layer2) flex items-center justify-center">
                                                 <div className={'rounded-full bg-(--nice-blue) p-2'}>
                                                     <Check
                                                         className={'text-(--layer2)'}
@@ -623,9 +617,8 @@ export default function FlashcardStudyPage() {
                                             <p className={`text-sm font-bold text-(--text-muted)`}>Now, master these terms in learn mode</p>
                                         </div>
                                     </div>
-                                    <div
-                                        className={`rounded-xl flex items-center gap-4`}
-                                    >
+                                    <div className={`flex flex-col justify-center gap-4`}>
+                                        <div className={`flex items-center gap-4`}>
                                             <div className={`w-24 h-24 rounded-full border-10 border-(--nice-blue) flex items-center justify-center`}>
                                                 <Check
                                                     className={'text-(--nice-blue)'}
@@ -633,29 +626,43 @@ export default function FlashcardStudyPage() {
                                                     size={36}
                                                 />
                                             </div>
-                                        <div className={`flex-1 flex flex-col gap-3`}>
-                                            <div className={`flex items-center justify-between`}>
-                                                <div className={`flex items-center gap-2`}>
-                                                    <div className={`w-2 h-2 rounded-full bg-(--nice-blue)`}></div>
-                                                    <p className={`text-sm text-(--text-muted) whitespace-nowrap pl-2 pr-8`}>
-                                                        Cards completed
-                                                    </p>
-                                                </div>
+                                            <div className={`flex-1 flex flex-col gap-3`}>
+                                                <div className={`flex items-center justify-between`}>
+                                                    <div className={`flex items-center gap-2`}>
+                                                        <div className={`w-2 h-2 rounded-full bg-(--nice-blue)`}></div>
+                                                        <p className={`text-sm text-(--text-muted) whitespace-nowrap pl-2 pr-8`}>
+                                                            Cards completed
+                                                        </p>
+                                                    </div>
                                                     <div className={`flex items-center justify-center w-8 h-8 rounded-xl bg-(--layer3)`}>
                                                         <p className={`text-sm font-bold text-(--text)`}>{displayedCards.length}</p>
                                                     </div>
-                                            </div>
-                                            <div className={`flex items-center justify-between`}>
-                                                <div className={`flex items-center gap-2`}>
-                                                    <div className={`w-2 h-2 rounded-full bg-(--layer3)`}></div>
-                                                    <p className={`text-sm text-(--text-muted) whitespace-nowrap pl-2 pr-8`}>
-                                                        Cards left
-                                                    </p>
                                                 </div>
+                                                <div className={`flex items-center justify-between`}>
+                                                    <div className={`flex items-center gap-2`}>
+                                                        <div className={`w-2 h-2 rounded-full bg-(--layer3)`}></div>
+                                                        <p className={`text-sm text-(--text-muted) whitespace-nowrap pl-2 pr-8`}>
+                                                            Cards left
+                                                        </p>
+                                                    </div>
                                                     <div className={`flex items-center justify-center w-8 h-8 rounded-xl bg-(--layer2) border-2 border-(--layer3)`}>
                                                         <p className={`text-sm font-bold text-(--text)`}>{0}</p>
                                                     </div>
+                                                </div>
                                             </div>
+                                        </div>
+                                        <div className={`flex flex-col items-center justify-center gap-4 pt-8`}>
+                                            <button className={`w-full py-2 rounded-full bg-(--nice-blue) text-(--layer1) font-bold cursor-pointer hover:opacity-80 transition-opacity`}>
+                                                Learn flashcards
+                                            </button>
+                                            <button className={`w-60 py-2 flex items-center justify-center gap-2 text-(--text) font-bold cursor-pointer hover:bg-(--layer3) rounded-full`}
+                                            onClick={() => {
+                                                setCurrentCardIndex(0);
+                                                setIsFlipped(false);
+                                            }}>
+                                                <RotateCcw size={18}/>
+                                                Restart flashcards
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -670,11 +677,11 @@ export default function FlashcardStudyPage() {
                             onClick={() => setIsFlipped(!isFlipped)}
                         >
                             <div className="absolute inset-0 bg-[var(--layer2)] border border-[var(--layer3)] rounded-2xl
-                        shadow-lg flex items-center justify-center p-5 pt-14 sm:p-8" style={{ backfaceVisibility: 'hidden' }}>
+                            shadow-lg flex items-center justify-center p-5 pt-14 sm:p-8" style={{ backfaceVisibility: 'hidden' }}>
 
                                 <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
                                     <button className="px-3 py-1.5 rounded-full border border-[var(--layer3)] text-xs
-                                font-bold text-[var(--text)] hover:bg-[var(--layer3)] transition-colors cursor-pointer">
+                                    font-bold text-[var(--text)] hover:bg-[var(--layer3)] transition-colors cursor-pointer">
                                         Get a hint
                                     </button>
                                     <button className="w-8 h-8 rounded-full border border-[var(--layer3)] flex items-center
